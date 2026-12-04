@@ -5,28 +5,38 @@ Ghost Run is a rebrand and development fork of the original **Lets Run** Unity 3
 ## Project identity
 - Product: **Ghost Run**
 - Publisher / company: **Ghost Group of Industries**
-- Android application ID: **com.ghostgroup.ghostrun**
-- Unity Editor version: **2020.3.26f1**
+- Android application ID: `com.ghostgroup.ghostrun`
+- Release version: **1.0.0**
 - Genre: **3D endless runner**
+- Cloud build editor: **Unity 6000.0.46f1 (Unity 6)**
 
-## Rebrand status
-The Unity Player Settings identity has been changed to Ghost Run / Ghost Group of Industries, and the Android package identifier is set to `com.ghostgroup.ghostrun`.
+## Current status
+The repository contains the Ghost Run product identity, Android package ID, ARM64/API 36 build configuration, a GitHub Actions cloud-build workflow, and a runtime title overlay for the main menu.
 
-The complete visual rebrand is not yet finished. The in-game menu/logo, Android launcher icon, launch artwork, store assets, monetization configuration and release build still need to be updated and tested in Unity. See [BRANDING.md](BRANDING.md) for the checklist and release gates.
+**This repository is not yet a verified release.** No successful Ghost Run APK/AAB or device test has been confirmed. The original `LetsRun.apk` is an upstream build and must not be distributed as Ghost Run.
 
-The original `LetsRun.apk` in this repository is an upstream/original APK and is **not** a Ghost Run build. Do not distribute it as Ghost Run.
+## Cloud Android build
+See [BUILD_SETUP.md](BUILD_SETUP.md). A valid `UNITY_LICENSE` GitHub Actions secret is required for any build. A signed Play Store AAB additionally requires a dedicated Ghost Run upload keystore and four `GHOSTRUN_*` secrets.
 
-## Build
-1. Install Unity Hub and Unity Editor **2020.3.26f1** with Android Build Support, Android SDK & NDK Tools, and OpenJDK.
-2. Open this repository's project folder in Unity.
-3. Resolve import or package errors and review Android Player Settings.
-4. Build and test a fresh APK before producing a Play Store AAB.
+The workflow is configured for:
+- Android ARM64
+- Minimum Android API 26
+- Target Android API 36
+- Package ID `com.ghostgroup.ghostrun`
+
+The project was authored with Unity 2020.3.26f1 and the cloud workflow imports it with Unity 6000.0.46f1. Unity upgrade/import compatibility is not yet verified; inspect CI logs and fix any import or API errors before release.
+
+## Monetization status
+No working ad SDK integration, ad placement, Play Billing product, subscription flow, or purchase restore implementation has been verified. Unity Ads, Analytics and Purchasing packages are present in `Packages/manifest.json`, but package presence alone does not mean monetization is configured. Do not advertise subscriptions or ads until the implementation, store products, consent/privacy disclosures and real-device test are complete.
+
+## Branding status
+See [BRANDING.md](BRANDING.md) for the detailed checklist. Generated Ghost Run icon and splash artwork was prepared separately, but is not yet committed or assigned in Unity Player Settings. The existing Unity splash screen remains enabled.
 
 ## Gameplay
-The source project includes an endless running track, obstacles, collectible coins, avatar selection/shop, power-ups, collision animations and audio.
+The source project includes an endless running track, obstacles, collectible stars, avatar selection/shop, power-ups, collision animations and audio.
 
 ## Upstream project and attribution
 This project is based on **Lets Run** by Tejas Badone:
 https://github.com/tejasbadone/letsrun
 
-The upstream project is distributed under the MIT License. The original copyright and permission notice are retained in [LICENSE](LICENSE). Bundled third-party assets, packages, fonts, sounds or other materials may have separate licence terms and must be reviewed independently before commercial distribution.
+The upstream project is distributed under the MIT License. The original copyright and permission notice are retained in [LICENSE](LICENSE). MIT does not automatically clear third-party assets bundled in the project. Models, textures, fonts, music, sound effects, plugins and other imported materials require their own licence/provenance review before commercial distribution.
