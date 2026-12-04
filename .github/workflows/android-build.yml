@@ -69,7 +69,6 @@ jobs:
           unityVersion: 6000.0.46f1
           targetPlatform: Android
           androidArchitecture: ARM64
-          androidAppBundle: false
           buildName: GhostRun
           buildsPath: build/apk
           allowDirtyBuild: true
@@ -108,7 +107,7 @@ jobs:
           unityVersion: 6000.0.46f1
           targetPlatform: Android
           androidArchitecture: ARM64
-          androidAppBundle: true
+          androidExportType: androidAppBundle
           androidKeystoreName: ghostrun-upload.keystore
           androidKeystoreBase64: ${{ secrets.GHOSTRUN_KEYSTORE_BASE64 }}
           androidKeystorePass: ${{ secrets.GHOSTRUN_STORE_PASSWORD }}
