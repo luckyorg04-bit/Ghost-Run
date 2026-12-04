@@ -1,0 +1,128 @@
+name: Ghost Run Android CI
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: "Artifact to build"
+        required: true
+        type: choice
+        options:
+          - apk
+          - aab
+          - both
+        default: both
+  push:
+    branches: [main]
+    paths:
+      - "Assets/**"
+      - "Packages/**"
+      - "ProjectSettings/**"
+      - ".github/workflows/android-build.yml"
+      - "Build/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ghost-run-android-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  android:
+    name: Build Ghost Run Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@v1.3.1
+
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: ghostrun-unity-6000.0.46f1-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            ghostrun-unity-6000.0.46f1-
+
+      - name: Validate required Unity license secret
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        run: |
+          if [ -z "$UNITY_LICENSE" ]; then
+            echo "::error::Missing UNITY_LICENSE repository secret. GameCI requires a valid Unity license activation file."
+            exit 1
+          fi
+
+      - name: Build APK for device testing
+        if: ${{ github.event_name == 'push' || inputs.build_type == 'apk' || inputs.build_type == 'both' }}
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          projectPath: .
+          unityVersion: 6000.0.46f1
+          targetPlatform: Android
+          androidArchitecture: ARM64
+          androidAppBundle: false
+          buildName: GhostRun
+          buildsPath: build/apk
+          allowDirtyBuild: true
+
+      - name: Upload test APK
+        if: ${{ github.event_name == 'push' || inputs.build_type == 'apk' || inputs.build_type == 'both' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ghost-Run-Android-APK
+          path: build/apk/Android
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Check AAB signing secrets
+        if: ${{ github.event_name == 'workflow_dispatch' && (inputs.build_type == 'aab' || inputs.build_type == 'both') }}
+        env:
+          KEYSTORE: ${{ secrets.GHOSTRUN_KEYSTORE_BASE64 }}
+          STORE_PASS: ${{ secrets.GHOSTRUN_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.GHOSTRUN_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.GHOSTRUN_KEY_PASSWORD }}
+        run: |
+          for name in KEYSTORE STORE_PASS KEY_ALIAS KEY_PASS; do
+            if [ -z "${!name}" ]; then
+              echo "::error::AAB signing requires all four GHOSTRUN_* signing secrets. No existing app keystore should be reused."
+              exit 1
+            fi
+          done
+
+      - name: Build signed AAB
+        if: ${{ github.event_name == 'workflow_dispatch' && (inputs.build_type == 'aab' || inputs.build_type == 'both') }}
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          projectPath: .
+          unityVersion: 6000.0.46f1
+          targetPlatform: Android
+          androidArchitecture: ARM64
+          androidAppBundle: true
+          androidKeystoreName: ghostrun-upload.keystore
+          androidKeystoreBase64: ${{ secrets.GHOSTRUN_KEYSTORE_BASE64 }}
+          androidKeystorePass: ${{ secrets.GHOSTRUN_STORE_PASSWORD }}
+          androidKeyaliasName: ${{ secrets.GHOSTRUN_KEY_ALIAS }}
+          androidKeyaliasPass: ${{ secrets.GHOSTRUN_KEY_PASSWORD }}
+          buildName: GhostRun
+          buildsPath: build/aab
+          allowDirtyBuild: true
+
+      - name: Upload signed AAB
+        if: ${{ github.event_name == 'workflow_dispatch' && (inputs.build_type == 'aab' || inputs.build_type == 'both') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ghost-Run-Play-AAB
+          path: build/aab/Android
+          if-no-files-found: error
+          retention-days: 14
