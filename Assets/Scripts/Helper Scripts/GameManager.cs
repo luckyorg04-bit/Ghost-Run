@@ -49,8 +49,8 @@ public class GameManager : MonoBehaviour {
 			// set up initial values
 //			starScore = 0;
 
-			// FOR TESTING ONLY REMOVE FOR PRODUCTION
-			starScore = 9000;
+			// New players start with zero coins/stars.
+			starScore = 0;
 
 			score_Count = 0;
 			selected_Index = 0;
